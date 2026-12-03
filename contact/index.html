@@ -23,8 +23,9 @@
     color-scheme: light;
   }
   *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
+  html,body{margin:0;padding:0;height:100%;}
   body{
+    min-height:100vh;display:flex;flex-direction:column;
     background-color:var(--paper);
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0.13  0 0 0 0 0.19  0 0 0 0 0.29  0 0 0 0.05 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
     color:var(--navy);
@@ -212,6 +213,7 @@
   }
 
   footer{
+    margin-top:auto;
     padding:34px 24px;text-align:center;background-color:var(--navy);
     display:flex;flex-direction:column;align-items:center;gap:10px;
   }
@@ -363,15 +365,20 @@
       const originalLabel = btn.textContent;
       btn.disabled = true;
       btn.textContent = 'Sending...';
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
       fetch(form.action, {
         method: 'POST',
         body: new FormData(form),
-        headers: { 'Accept': 'application/json' }
+        headers: { 'Accept': 'application/json' },
+        signal: controller.signal
       }).then((res) => {
+        clearTimeout(timeoutId);
         if(!res.ok) throw new Error('bad response');
         form.style.display = 'none';
         document.getElementById('contactSuccess').style.display = 'block';
       }).catch(() => {
+        clearTimeout(timeoutId);
         btn.disabled = false;
         btn.textContent = originalLabel;
         alert("Something went wrong sending that \u2014 please email roxy@sunnysideops.com directly.");

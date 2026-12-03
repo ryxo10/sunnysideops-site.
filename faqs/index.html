@@ -313,7 +313,7 @@
       btn.disabled = true;
       btn.textContent = 'Sending...';
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 15000);
+      const timeoutId = setTimeout(() => controller.abort(), 45000);
       fetch(form.action, {
         method: 'POST',
         body: new FormData(form),

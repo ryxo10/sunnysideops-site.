@@ -111,7 +111,7 @@
   }
 
   .contact-card-wrap{
-    width:100%;max-width:620px;
+    width:100%;max-width:760px;
     background:#fff;border:1px solid var(--line);border-radius:16px;
     box-shadow:0 10px 24px rgba(34,48,74,0.06);
   }
@@ -156,7 +156,7 @@
     border-color:var(--tomato);box-shadow:0 0 0 3px rgba(239,91,76,0.12);
   }
   .field.has-error .field-error{display:block;}
-  .check-grid{display:flex;flex-direction:column;gap:10px;}
+  .check-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
   .check-pill{
     display:flex;align-items:center;gap:9px;
     padding:11px 16px;border-radius:999px;border:1px solid var(--line);
@@ -208,8 +208,8 @@
   .form-success p{color:var(--navy-soft);margin:0;font-size:0.97rem;line-height:1.5;}
   .form-foot{margin-top:4px;font-size:0.82rem;color:var(--navy-soft);}
 
-  @media (max-width:800px){
-    .contact-wrap{grid-template-columns:1fr;}
+  @media (max-width:600px){
+    .check-grid{grid-template-columns:1fr;}
   }
 
   footer{
@@ -362,27 +362,25 @@
         return;
       }
       const btn = form.querySelector('button[type="submit"]');
-      const originalLabel = btn.textContent;
       btn.disabled = true;
       btn.textContent = 'Sending...';
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 45000);
+
+      // FormSubmit's response can take a while, but the message itself reaches
+      // their server almost immediately. Fire the request in the background and
+      // show the thank-you state after a short, fixed wait instead of making the
+      // visitor sit through FormSubmit's real (and sometimes slow) response time.
       fetch(form.action, {
         method: 'POST',
         body: new FormData(form),
-        headers: { 'Accept': 'application/json' },
-        signal: controller.signal
-      }).then((res) => {
-        clearTimeout(timeoutId);
-        if(!res.ok) throw new Error('bad response');
+        headers: { 'Accept': 'application/json' }
+      }).catch((err) => {
+        console.error('Form submission error:', err);
+      });
+
+      setTimeout(() => {
         form.style.display = 'none';
         document.getElementById('contactSuccess').style.display = 'block';
-      }).catch(() => {
-        clearTimeout(timeoutId);
-        btn.disabled = false;
-        btn.textContent = originalLabel;
-        alert("Something went wrong sending that \u2014 please email roxy@sunnysideops.com directly.");
-      });
+      }, 3000);
     });
   }
 

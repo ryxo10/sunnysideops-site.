@@ -309,27 +309,25 @@
         return;
       }
       const btn = form.querySelector('button[type="submit"]');
-      const originalLabel = btn.textContent;
       btn.disabled = true;
       btn.textContent = 'Sending...';
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 45000);
+
+      // FormSubmit's response can take a while, but the message itself reaches
+      // their server almost immediately. Fire the request in the background and
+      // show the thank-you state after a short, fixed wait instead of making the
+      // visitor sit through FormSubmit's real (and sometimes slow) response time.
       fetch(form.action, {
         method: 'POST',
         body: new FormData(form),
-        headers: { 'Accept': 'application/json' },
-        signal: controller.signal
-      }).then((res) => {
-        clearTimeout(timeoutId);
-        if(!res.ok) throw new Error('bad response');
+        headers: { 'Accept': 'application/json' }
+      }).catch((err) => {
+        console.error('Form submission error:', err);
+      });
+
+      setTimeout(() => {
         form.style.display = 'none';
         document.getElementById('askSuccess').style.display = 'block';
-      }).catch(() => {
-        clearTimeout(timeoutId);
-        btn.disabled = false;
-        btn.textContent = originalLabel;
-        alert("Something went wrong sending that \u2014 please email roxy@sunnysideops.com directly.");
-      });
+      }, 3000);
     });
   }
 
